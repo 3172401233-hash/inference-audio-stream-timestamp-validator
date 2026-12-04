@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "name": "realtime-audio-mixed-incidents",
+    "deadlineSlackMs": 600,
+    "queueTimeoutMs": null,
+    "dedupe": "record",
+    "ordering": "deadline",
+    "gpuCostScale": 1
+  },
+  "gpus": [
+    { "id": "gpu-rt", "capacity": 100 },
+    { "id": "gpu-batch", "capacity": 300 }
+  ],
+  "workers": [
+    {
+      "id": "w-rt-1",
+      "slots": [
+        { "id": "rt-a", "gpuId": "gpu-rt", "tier": "low-latency", "maxSampleRate": 48000, "maxDurationMs": 4000, "maxGpuCost": 100 },
+        { "id": "rt-b", "gpuId": "gpu-rt", "tier": "low-latency", "maxSampleRate": 48000, "maxDurationMs": 4000, "maxGpuCost": 100 }
+      ]
+    },
+    {
+      "id": "w-batch-1",
+      "slots": [
+        { "id": "bt-a", "gpuId": "gpu-batch", "tier": "batch", "maxSampleRate": 48000, "maxDurationMs": 10000, "maxGpuCost": 300 },
+        { "id": "bt-b", "gpuId": "gpu-batch", "tier": "batch", "maxSampleRate": 48000, "maxDurationMs": 10000, "maxGpuCost": 300 }
+      ]
+    }
+  ],
+  "queues": [
+    { "id": "realtime", "tier": "low-latency", "capacity": 16, "timeoutMs": 1500, "priority": 10, "ordering": "deadline" },
+    { "id": "batch", "tier": "batch", "capacity": 32, "timeoutMs": 10000, "priority": 1, "ordering": "fifo" }
+  ],
+  "chunks": [
+    {
+      "id": "rt-0001",
+      "arrivalAt": 0,
+      "audioStart": 0,
+      "audioEnd": 1000,
+      "sampleRate": 16000,
+      "estimateMs": 200,
+      "queue": "realtime"
+    },
+    {
+      "id": "rt-0002",
+      "arrivalAt": 80,
+      "audioStart": 1000,
+      "audioEnd": 2000,
+      "sampleRate": 16000,
+      "estimateMs": 200,
+      "queue": "realtime"
+    },
+    {
+      "id": "rt-0003-overlap",
+      "arrivalAt": 120,
+      "audioStart": 500,
+      "audioEnd": 1500,
+      "sampleRate": 48000,
+      "estimateMs": 700,
+      "queue": "realtime"
+    },
+    {
+      "id": "rt-0004-ooo",
+      "arrivalAt": 150,
+      "audioStart": 4000,
+      "audioEnd": 5000,
+      "sampleRate": 16000,
+      "estimateMs": 1600,
+      "queue": "realtime"
+    },
+    {
+      "id": "rt-0005-late",
+      "arrivalAt": 400,
+      "audioStart": 2000,
+      "audioEnd": 3000,
+      "sampleRate": 16000,
+      "estimateMs": 250,
+      "queue": "realtime"
+    },
+    {
+      "id": "rt-0006-timeout",
+      "arrivalAt": 200,
+      "audioStart": 3000,
+      "audioEnd": 4000,
+      "sampleRate": 16000,
+      "estimateMs": 400,
+      "queue": "realtime"
+    },
+    {
+      "id": "batch-0001",
+      "arrivalAt": 11000,
+      "audioStart": 6000,
+      "audioEnd": 11000,
+      "sampleRate": 16000,
+      "estimateMs": 1200,
+      "queue": "batch"
+    },
+    {
+      "id": "batch-0002",
+      "arrivalAt": 11100,
+      "audioStart": 11000,
+      "audioEnd": 16000,
+      "sampleRate": 48000,
+      "estimateMs": 2000,
+      "queue": "batch"
+    }
+  ],
+  "events": [
+    { "type": "retry", "chunkId": "rt-0001", "at": 120, "reason": "client-retry-timeout" },
+    { "type": "cancel", "chunkId": "rt-0003-overlap", "at": 500, "reason": "user-hangup" },
+    { "type": "restart", "workerId": "w-rt-1", "at": 700, "durationMs": 1200, "reason": "gpu-driver-restart" }
+  ]
+}

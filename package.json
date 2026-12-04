@@ -1,0 +1,19 @@
+{
+  "name": "audio-inference-schedule-validator",
+  "version": "1.0.0",
+  "description": "Node.js 24 实时音频推理服务时间轴与资源调度校验器（调度模型，不处理音频内容）",
+  "type": "module",
+  "main": "./src/scheduler.js",
+  "bin": {
+    "audio-sched-validator": "./src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "validate": "node src/cli.js examples/scenario.json",
+    "demo": "node src/cli.js examples/scenario.json --text"
+  },
+  "engines": {
+    "node": ">=24.16.0"
+  },
+  "license": "MIT"
+}
